@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 PROYECTO AVATAR - Centro de Control RDA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-blue: #00d4ff;
+            --neon-purple: #7b2ffc;
+            --biogreen: #00ff88;
+            --fire-orange: #ff4500;
+            --text-color: #e0f2fe;
+            --glass-bg: rgba(6, 10, 23, 0.75);
+            --glass-border: rgba(0, 212, 255, 0.25);
+            --glow-blue: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background 1s ease-in-out;
+            background-attachment: fixed;
+        }
+
+        /* --- PANTALLA DE LOGIN --- */
+        #loginOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #061124 0%, #020611 100%);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(4, 8, 20, 0.9);
+            border: 2px solid var(--neon-blue);
+            box-shadow: var(--glow-blue);
+            border-radius: 16px;
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            background: #02050a;
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .login-input:focus { border-color: var(--biogreen); outline: none; }
+
+        /* FONDOS TEMÁTICOS */
+        body.theme-earth { background: radial-gradient(circle at 20% 30%, rgba(0, 255, 136, 0.15) 0%, transparent 50%), linear-gradient(135deg, #040d1a 0%, #020a14 100%); }
+        body.theme-water { background: radial-gradient(circle at 30% 20%, rgba(0, 212, 255, 0.2) 0%, transparent 60%), linear-gradient(135deg, #010b14 0%, #001726 100%); }
+        body.theme-fire { background: radial-gradient(circle at 10% 20%, rgba(255, 69, 0, 0.2) 0%, transparent 45%), linear-gradient(135deg, #0d0502 0%, #170803 100%); }
+
+        .ambient-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .particle { position: absolute; border-radius: 50%; animation: floatUp 12s infinite linear; opacity: 0.5; filter: blur(1px); }
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) translateX(0) scale(1); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-5vh) translateX(50px) scale(1.4); opacity: 0; }
+        }
+
+        /* HUD INTERFAZ */
+        header { background: rgba(4, 7, 16, 0.9); border-bottom: 2px solid var(--neon-blue); box-shadow: var(--glow-blue); padding: 20px; text-align: center; position: relative; z-index: 10; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; text-shadow: 0 0 10px var(--neon-blue); }
+        .subtitle { color: var(--neon-blue); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 4px; margin-top: 5px; }
+
+        .gamification-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; max-width: 1200px; margin: 20px auto; padding: 0 20px; position: relative; z-index: 5; }
+        .hud-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 15px; text-align: center; backdrop-filter: blur(10px); }
+        .hud-value { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: var(--biogreen); text-shadow: 0 0 10px var(--biogreen); margin-top: 5px; }
+
+        .tabs-nav { display: flex; justify-content: center; gap: 15px; max-width: 1200px; margin: 10px auto 25px auto; padding: 0 20px; z-index: 5; position: relative; }
+        .tab-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-color); padding: 14px 20px; font-family: 'Orbitron', sans-serif; cursor: pointer; border-radius: 8px; transition: all 0.4s; flex: 1; max-width: 280px; text-align: center; }
+        .tab-btn.active[data-theme="earth"] { border-color: var(--biogreen); box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); background: rgba(0, 255, 136, 0.15); }
+        .tab-btn.active[data-theme="water"] { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 212, 255, 0.4); background: rgba(0, 212, 255, 0.15); }
+        .tab-btn.active[data-theme="fire"] { border-color: var(--fire-orange); box-shadow: 0 0 15px rgba(255, 69, 0, 0.5); background: rgba(255, 69, 0, 0.15); }
+
+        .tab-content { display: none; max-width: 1200px; margin: 0 auto; padding: 0 20px 40px 20px; z-index: 5; position: relative; }
+        .tab-content.active { display: block; }
+
+        .laser-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
+        @media (max-width: 900px) { .laser-grid { grid-template-columns: 1fr; } .tabs-nav { flex-direction: column; } .tab-btn { max-width: none; } }
+
+        .video-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 20px; }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        
+        .video-info { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-action { background: linear-gradient(135deg, var(--neon-purple), #511ebd); border: none; color: #fff; padding: 10px 20px; font-family: 'Orbitron', sans-serif; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .btn-action:hover { filter: brightness(1.2); box-shadow: 0 0 12px var(--neon-purple); }
+        .btn-watched { background: var(--biogreen) !important; color: #040710 !important; font-weight: bold; }
+
+        .components-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .comp-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .comp-card:hover { transform: translateY(-5px); border-color: var(--neon-blue); box-shadow: var(--glow-blue); }
+        .comp-img-container { width: 100%; height: 160px; border-radius: 8px; background: #fff; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; padding: 10px; }
+        .comp-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .comp-name { font-family: 'Orbitron', sans-serif; color: #fff; font-size: 1.1rem; margin-bottom: 8px; }
+
+        .assembly-container { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 25px; }
+        @media (max-width: 1024px) { .assembly-container { grid-template-columns: 1fr; } }
+        .item-piece { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 15px; margin-bottom: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+        .item-piece.installed { border-color: var(--biogreen); background: rgba(0, 255, 136, 0.08); }
+
+        .viewer-3d { background: rgba(4, 7, 16, 0.9); border: 2px dashed var(--neon-purple); border-radius: 16px; min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; }
+        .terminal-log { background: #02050a; border: 1px solid #1e293b; font-family: monospace; color: var(--biogreen); padding: 15px; height: 180px; overflow-y: auto; border-radius: 8px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 5, 12, 0.9); backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #090e1a; border: 2px solid var(--neon-blue); box-shadow: var(--glow-blue); max-width: 500px; width: 100%; border-radius: 16px; padding: 30px; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: var(--neon-blue); }
+    </style>
+</head>
+<body class="theme-earth">
+
+    <!-- OVERLAY DE INICIO DE SESIÓN -->
+    <div id="loginOverlay">
+        <div class="login-box">
+            <h2 style="font-family:'Orbitron'; color:var(--neon-blue);">ENLACE NEURAL RDA</h2>
+            <p style="margin-top:10px; font-size:0.95rem; color:#94a3b8;">Ingrese su Correo o Código de Aprendiz para sincronizar telemetría</p>
+            <input type="text" id="userInput" class="login-input" placeholder="ejemplo@correo.com">
+            <button class="btn-action" style="width:100%;" onclick="loginUser()">CONECTAR CON PANDORA</button>
+            <p id="loginStatus" style="margin-top:15px; color:var(--biogreen); font-weight:bold; display:none;">Sincronizando satélites...</p>
+        </div>
+    </div>
+
+    <div class="ambient-particles" id="ambientParticles"></div>
+
+    <header>
+        <h1 id="mainTitle">🌌 AVATAR I: RECONOCIMIENTO TERRESTRE</h1>
+        <div class="subtitle" id="subTitle">Entorno: Bosques Bioluminiscentes de Pandora</div>
+        <div id="userDisplay" style="position:absolute; top:25px; right:20px; font-family:'Orbitron'; color:var(--neon-blue); font-size:0.9rem;"></div>
+    </header>
+
+    <div class="gamification-bar">
+        <div class="hud-card">
+            <div>IDENTIFICACIÓN RDA</div>
+            <div class="hud-value" id="hudUser" style="font-size:1.2rem; color:#fff; word-break:break-all;">---</div>
+        </div>
+        <div class="hud-card">
+            <div>TELEMETRÍA DE APRENDIZAJE</div>
+            <div class="hud-value" id="scoreDisplay">0 PTS</div>
+        </div>
+        <div class="hud-card">
+            <div>RANGO ALCANZADO</div>
+            <div class="hud-value" id="levelDisplay" style="color:var(--neon-blue); font-size:1.4rem;">Cargando...</div>
+        </div>
+    </div>
+
+    <nav class="tabs-nav">
+        <div class="tab-btn active" data-theme="earth" onclick="switchTheme('earth', 0)">🟢 TIERRA (AVATAR 1)</div>
+        <div class="tab-btn" data-theme="water" onclick="switchTheme('water', 1)">🔵 AGUA (AVATAR 2)</div>
+        <div class="tab-btn" data-theme="fire" onclick="switchTheme('fire', 2)">🔴 FUEGO (AVATAR 3)</div>
+    </nav>
+
+    <!-- PESTAÑA TIERRA -->
+    <main id="tab-0" class="tab-content active">
+        <div class="laser-grid">
+            <div>
+                <div class="video-card">
+                    <h3>🎬 Video Guía: Principios de Diseño Mecánico Vectorial</h3>
+                    <p style="color:#94a3b8; margin-bottom:15px;">Estructuración por capas y encastres mecánicos tolerantes.</p>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/j8Z_V0bO2S0" allowfullscreen></iframe>
+                    </div>
+                    <div class="video-info">
+                        <span>⏱️ Módulo Educativo</span>
+                        <button class="btn-action" id="vbtn-0" onclick="completeAction('video', 0, 100, 'Insignia de Madera 🌿')">Completar Análisis (+100 PTS)</button>
+                    </div>
+                </div>
+            </div>
+            <div style="background: var(--glass-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--glass-border);">
+                <h3 style="font-family:'Orbitron'; color:var(--biogreen); margin-bottom:12px;">🏆 Tus Insignias</h3>
+                <div id="insigniasList" style="display:flex; flex-direction:column; gap:8px; font-weight:bold; color:var(--biogreen);">Ninguna obtenida aún</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PESTAÑA AGUA -->
+    <main id="tab-1" class="tab-content">
+        <h2 style="font-family:'Orbitron'; margin-bottom:25px; text-align:center;">⚡ Laboratorio de Hardware Sumergible</h2>
+        <div class="components-grid" id="compGrid"></div>
+    </main>
+
+    <!-- PESTAÑA FUEGO -->
+    <main id="tab-2" class="tab-content">
+        <div class="assembly-container">
+            <div class="assembly-list" id="piecesList"></div>
+            <div class="viewer-3d">
+                <div style="font-size:4rem; margin-bottom:15px;">🌋</div>
+                <h3 style="font-family:'Orbitron'; margin-bottom:10px;">CÁMARA DE FUSIÓN</h3>
+                <p style="color:#94a3b8;">Forja componentes críticos.</p>
+            </div>
+            <div><div class="terminal-log" id="terminalLog">[SYSTEM]: Esperando calibración...</div></div>
+        </div>
+    </main>
+
+    <div class="modal" id="compModal"><div class="modal-content"><span class="close-modal" onclick="closeModal()">&times;</span><h2 id="modalTitle" style="font-family:'Orbitron';"></h2><p id="modalDesc" style="margin: 15px 0;"></p><pre id="modalSpecs" style="background:#02050a; padding:12px; color:var(--biogreen); font-family:monospace;"></pre></div></div>
+
+    <script>
+        // ⚠️ REEMPLAZA ESTA URL CON TU ENLACE DE CAPA WEB GENERADO EN EL PASO 3
+        const WEB_APP_URL = "PEGAR_AQUÍ_TU_URL_DE_GOOGLE_APPS_SCRIPT";
+
+        let currentUser = "";
+        let score = 0;
+        let currentRank = "Operador Recluta";
+        let earnedBadges = [];
+        let explored = new Set();
+
+        function createParticles(color) {
+            const container = document.getElementById('ambientParticles'); container.innerHTML = '';
+            for(let i=0; i<25; i++) {
+                let p = document.createElement('div'); p.className = 'particle';
+                p.style.width = p.style.height = Math.random() * 5 + 2 + 'px';
+                p.style.left = Math.random() * 100 + '%'; p.style.animationDelay = Math.random() * 7 + 's';
+                p.style.background = color; container.appendChild(p);
+            }
+        }
+
+        function switchTheme(theme, tabIdx) {
+            document.body.className = 'theme-' + theme;
+            const title = document.getElementById('mainTitle'), sub = document.getElementById('subTitle');
+            if(theme === 'earth') { title.innerText = "🌌 AVATAR I: RECONOCIMIENTO TERRESTRE"; sub.innerText = "Entorno: Bosques Bioluminiscentes de Pandora"; createParticles('#00ff88'); }
+            else if(theme === 'water') { title.innerText = "🌊 AVATAR II: EL CAMINO DEL AGUA"; sub.innerText = "Entorno: Arrecifes Coralinos Metkayina"; createParticles('#00d4ff'); }
+            else if(theme === 'fire') { title.innerText = "🔥 AVATAR III: EL PUEBLO DE LA CENIZA"; sub.innerText = "Entorno: Regiones Volcánicas de Pandora"; createParticles('#ff4500'); }
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === tabIdx));
+            document.querySelectorAll('.tab-content').forEach((content, i) => content.classList.toggle('active', i === tabIdx));
+        }
+
+        // LOGIN DE ESTUDIANTES CONTRA EL GOOGLE SHEET
+        async function loginUser() {
+            const user = document.getElementById('userInput').value.trim();
+            if(!user) return alert("Por favor, digite su identificación.");
+            
+            document.getElementById('loginStatus').style.display = "block";
+            
+            try {
+                const response = await fetch(`${WEB_APP_URL}?id=${encodeURIComponent(user)}`);
+                const result = await response.json();
+                
+                if(result.success) {
+                    currentUser = user;
+                    score = result.data.puntos;
+                    currentRank = result.data.rango;
+                    earnedBadges = result.data.insignias ? result.data.insignias.split(",") : [];
+                    
+                    // Actualizar interfaz
+                    document.getElementById('hudUser').innerText = currentUser;
+                    document.getElementById('scoreDisplay').innerText = score + " PTS";
+                    document.getElementById('levelDisplay').innerText = currentRank;
+                    updateBadgesUI();
+                    
+                    // Quitar pantalla de login
+                    document.getElementById('loginOverlay').style.display = "none";
+                }
+            } catch(err) {
+                alert("Error de enlace neural. Verifique la URL de su App Script.");
+                console.error(err);
+            }
+        }
+
+        function updateBadgesUI() {
+            const box = document.getElementById('insigniasList');
+            if(earnedBadges.length === 0) { box.innerText = "Ninguna obtenida aún"; return; }
+            box.innerHTML = earnedBadges.map(b => `<span>🏅 ${b}</span>`).join("");
+        }
+
+        // GUARDADO DE AVANCES AUTOMÁTICO EN LA NUBE
+        async function saveProgressOnCloud() {
+            const payload = {
+                id: currentUser,
+                puntos: score,
+                rango: currentRank,
+                insignias: earnedBadges.join(",")
+            };
+            
+            try {
+                // Envío en segundo plano sin interrumpir al alumno
+                await fetch(WEB_APP_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+            } catch(e) { console.error("Error al sincronizar nube:", e); }
+        }
+
+        function completeAction(type, id, pts, badgeName = "") {
+            if(!explored.has(type+id)) {
+                explored.add(type+id);
+                score += pts;
+                
+                if(badgeName && !earnedBadges.includes(badgeName)) {
+                    earnedBadges.push(badgeName);
+                    updateBadgesUI();
+                }
+
+                // Rangos educativos automatizados
+                if(score >= 400) currentRank = "Comandante RDA";
+                else if(score >= 200) currentRank = "Científico Enlace";
+                else currentRank = "Operador Recluta";
+
+                document.getElementById('scoreDisplay').innerText = score + " PTS";
+                document.getElementById('levelDisplay').innerText = currentRank;
+
+                if(type === 'video') {
+                    let btn = document.getElementById(`vbtn-${id}`);
+                    btn.className = "btn-action btn-watched"; btn.innerText = "✓ Analizado";
+                }
+                
+                // Guardado asíncrono e instantáneo en la hoja de cálculo
+                saveProgressOnCloud();
+            }
+        }
+
+        const components = [
+            { name: "ESP32 DevKit Core", img: "https://www.espressif.com/sites/all/themes/espressif/logo.svg", desc: "Microcontrolador con conectividad inalámbrica.", specs: "Frecuencia: 240 MHz" },
+            { name: "Módulo Driver L298N", img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Modul_L298N_H-Bridge.jpg/320px-Modul_L298N_H-Bridge.jpg", desc: "Puente H para control de motores.", specs: "Voltaje: 5V-35V" }
+        ];
+
+        function renderComponents() {
+            const grid = document.getElementById('compGrid');
+            components.forEach((c, i) => {
+                let div = document.createElement('div'); div.className = "comp-card";
+                div.onclick = () => {
+                    document.getElementById('modalTitle').innerText = c.name;
+                    document.getElementById('modalDesc').innerText = c.desc;
+                    document.getElementById('modalSpecs').innerText = c.specs;
+                    document.getElementById('compModal').style.display = "flex";
+                    completeAction('comp', i, 50, 'Experto en Hardware ⚡');
+                };
+                div.innerHTML = `<div class="comp-img-container"><img class="comp-img" src="${c.img}"></div><div class="comp-name">${c.name}</div><span style="color:var(--neon-blue); font-size:0.85rem;">Escanear Telemetría 📡</span>`;
+                grid.appendChild(div);
+            });
+        }
+
+        const steps = ["Acoplamiento del Chasis Ígneo", "Alineación de Actuadores DC"];
+        function renderAssembly() {
+            const list = document.getElementById('piecesList');
+            steps.forEach((s, i) => {
+                let div = document.createElement('div'); div.className = "item-piece"; div.id = `step-${i}`;
+                div.onclick = () => {
+                    if(!div.classList.contains('installed')) {
+                        div.classList.add('installed');
+                        div.innerHTML = `<span>⚙️ ${s}</span> <span style="color:var(--biogreen)">✓ Unido</span>`;
+                        document.getElementById('terminalLog').innerHTML += `<br>[OK]: Estructura forjada.`;
+                        completeAction('step', i, 60, 'Forjador de Ceniza 🔥');
+                    }
+                };
+                div.innerHTML = `<span>⚙️ ${s}</span> <span>➕ Forjar</span>`; list.appendChild(div);
+            });
+        }
+
+        function closeModal() { document.getElementById('compModal').style.display = "none"; }
+        window.onload = () => { createParticles('#00ff88'); renderComponents(); renderAssembly(); };
+    </script>
+</body>
+</html>
